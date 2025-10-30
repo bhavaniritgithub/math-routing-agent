@@ -1,0 +1,30 @@
+[
+  {
+    "id": "kb1",
+    "question": "solve for x: 2x + 3 = 7",
+    "answer": "2",
+    "steps": [
+      "Subtract 3 -> 2x=4",
+      "Divide by 2 -> x=2"
+    ]
+  },
+  {
+    "id": "kb2",
+    "question": "differentiate f(x) = x^3 + 2x",
+    "answer": "3x^2 + 2",
+    "steps": [
+      "d/dx x^3 = 3x^2",
+      "d/dx 2x = 2",
+      "So f' = 3x^2 + 2"
+    ]
+  },
+  {
+    "id": "kb3",
+    "question": "evaluate integral from 0 to 1 of x^2 dx",
+    "answer": "1/3",
+    "steps": [
+      "Integral x^2 -> x^3/3",
+      "Evaluate 0..1 -> 1/3"
+    ]
+  }
+]

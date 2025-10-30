@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Math Routing Agent - Demo v3</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; max-width:800px;}
+    textarea { width: 100%; height: 80px; }
+    .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; margin-top: 16px; }
+    button { padding: 8px 12px; margin-top: 8px; }
+    .small { font-size: 0.9em; color: #555; }
+  </style>
+</head>
+<body>
+  <h2>Math Routing Agent — Demo v3</h2>
+  <p class="small">Type a math question (examples: "Solve 2x+3=7", "Differentiate f(x)=x^3+2x")</p>
+  <textarea id="q" placeholder="Type your math question here..."></textarea><br/>
+  <button onclick="ask()">Ask</button>
+  <div id="out" class="card" style="display:none"></div>
+
+  <h3>Feedback</h3>
+  <p class="small">Rate the answer (1-5) and optionally add corrected steps.</p>
+  <input id="rating" type="number" min="1" max="5" placeholder="rating 1-5" />
+  <input id="qid" type="text" placeholder="question (copy paste)" style="width:60%" />
+  <br/>
+  <textarea id="corr" placeholder="Corrected steps (optional)" style="width:100%;height:80px"></textarea><br/>
+  <button onclick="sendFeedback()">Send Feedback</button>
+
+  <script>
+    async function ask(){
+      const q = document.getElementById('q').value;
+      const resDiv = document.getElementById('out');
+      resDiv.style.display = 'block';
+      resDiv.innerHTML = '<em>Loading...</em>';
+      try {
+        const resp = await fetch('http://localhost:8000/ask', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({question: q})
+        });
+        const data = await resp.json();
+        if(data.error){
+          resDiv.innerHTML = '<b>Not found:</b> ' + data.error;
+        } else {
+          let html = '<b>Answer:</b> ' + (data.final_answer || data.answer || data.answer) + '<br/>';
+          if(data.steps){
+            html += '<b>Steps:</b><ol>';
+            (data.steps||[]).forEach(s => { html += '<li>'+s+'</li>' });
+            html += '</ol>';
+          }
+          html += '<p><b>Source:</b> '+data.source + ' | <b>Confidence:</b> ' + (data.confidence||'N/A') + '</p>';
+          if(data.provenance){
+            html += '<p class="small">Provenance: '+data.provenance + '</p>';
+          }
+          resDiv.innerHTML = html;
+          document.getElementById('qid').value = q;
+        }
+      } catch (e){
+        resDiv.innerHTML = '<b>Error contacting backend.</b> Make sure the backend is running on port 8000.';
+      }
+    }
+
+    async function sendFeedback(){
+      const rating = document.getElementById('rating').value;
+      const qid = document.getElementById('qid').value;
+      const corr = document.getElementById('corr').value;
+      const payload = {question: qid, rating: rating, corrected_steps: corr, user: 'demo_user'};
+      const resp = await fetch('http://localhost:8000/feedback', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      alert('Feedback saved (demo).');
+    }
+  </script>
+</body>
+</html>
